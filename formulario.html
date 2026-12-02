@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{{ encabezado }} | Biblioteca{% endblock %}
+{% block content %}
+<header><p class="eyebrow">GESTIÓN DE LIBROS</p><h1>{{ encabezado }}</h1><p>Completa la información del libro.</p></header>
+<form method="post" class="panel form-panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="titulo">Título *</label><input id="titulo" name="titulo" value="{{ libro.get('titulo', '') }}" maxlength="200" required>
+  <label for="autor">Autor *</label><input id="autor" name="autor" value="{{ libro.get('autor', '') }}" maxlength="200" required>
+  <label for="genero">Género</label><input id="genero" name="genero" value="{{ libro.get('genero', '') }}" maxlength="200">
+  <label for="anio">Año</label><input id="anio" name="anio" type="number" min="1" max="9999" value="{{ libro.get('anio', '') }}">
+  <div class="actions"><button type="submit">Guardar libro</button><a href="{{ url_for('index') }}" class="button secondary">Cancelar</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,46 @@
+services:
+  keydb:
+    image: eqalpha/keydb:latest
+    command: ["keydb-server", "/etc/keydb/keydb.conf", "--appendonly", "yes", "--protected-mode", "no"]
+    volumes:
+      - keydb_data:/data
+    healthcheck:
+      test: ["CMD", "keydb-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  web:
+    build: .
+    env_file: .env
+    environment:
+      KEYDB_URL: redis://keydb:6379/0
+      CELERY_BROKER_URL: redis://keydb:6379/1
+    depends_on:
+      keydb:
+        condition: service_healthy
+  worker:
+    build: .
+    command: ["celery", "-A", "app:celery", "worker", "--loglevel=info", "--concurrency=2"]
+    env_file: .env
+    environment:
+      KEYDB_URL: redis://keydb:6379/0
+      CELERY_BROKER_URL: redis://keydb:6379/1
+    depends_on:
+      keydb:
+        condition: service_healthy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - web
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  keydb_data:

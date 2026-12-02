@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Catálogo | Biblioteca{% endblock %}
+{% block content %}
+<header><p class="eyebrow">CATÁLOGO DIGITAL</p><h1>Mis libros</h1><p>Administra tu colección y recibe notificaciones por correo.</p></header>
+<section class="panel">
+  <div class="panel-heading"><h2>Libros registrados</h2><span class="count">{{ libros|length }}</span></div>
+  {% if libros %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Título</th><th>Autor</th><th>Género</th><th>Año</th><th>Acciones</th></tr></thead>
+    <tbody>
+      {% for libro in libros %}
+      <tr><td><strong>{{ libro.titulo }}</strong></td><td>{{ libro.autor }}</td><td>{{ libro.genero|default('', true) or '—' }}</td><td>{{ libro.anio|default('', true) or '—' }}</td>
+        <td class="actions"><a class="button secondary" href="{{ url_for('editar', id=libro.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('eliminar', id=libro.id) }}" onsubmit="return confirm('¿Deseas eliminar este libro?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="danger-button">Eliminar</button></form>
+        </td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <div class="empty"><h3>Tu colección está vacía</h3><p>Agrega tu primer libro para comenzar.</p><a class="button" href="{{ url_for('agregar') }}">Agregar libro</a></div>
+  {% endif %}
+</section>
+{% endblock %}
